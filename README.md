@@ -137,5 +137,5 @@ go to the front page, `/dotfiles/` to the GitHub repo.
 
 Gruvbox dark, the same palette as the dotfiles: background `#282828`, text
 `#ebdbb2`, dim `#928374`, accent yellow `#fabd2f` / `#d79921`.
-One column, 72 characters wide. One font, IBM Plex Mono
+One column, 96 characters wide. One font, Atkinson Hyperlegible Mono
 (400, italic, 700), self-hosted under `fonts/` with its licence.

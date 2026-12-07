@@ -1,17 +1,17 @@
 /* Gruvbox dark, the same palette as the dotfiles (alacritty, sway, tmux).
-   One column, one font, almost no decoration. */
-@font-face { font-family: Plex; src: url(/fonts/ibm-plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: Plex; src: url(/fonts/ibm-plex-mono-400-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: Plex; src: url(/fonts/ibm-plex-mono-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+   One column, one font (Atkinson Hyperlegible Mono), almost no decoration. */
+@font-face { font-family: Atkinson; src: url(/fonts/atkinson-hyperlegible-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(/fonts/atkinson-hyperlegible-mono-400-italic.woff2) format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(/fonts/atkinson-hyperlegible-mono-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
   --bg: #282828; --bg0: #1d2021; --bg1: #3c3836; --bg2: #504945;
   --fg: #ebdbb2; --fg4: #a89984; --dim: #928374;
   --yellow: #fabd2f; --gold: #d79921; --aqua: #8ec07c;
-  --font: Plex, ui-monospace, Menlo, Consolas, monospace;
+  --font: Atkinson, ui-monospace, Menlo, Consolas, monospace;
 }
 html { background: var(--bg); color: var(--fg); color-scheme: dark; }
-body { max-width: 72ch; margin: 0 auto; padding: 40px 20px 32px; font: 400 16px/1.7 var(--font); }
+body { max-width: 96ch; margin: 0 auto; padding: 48px 24px 32px; font: 400 17px/1.75 var(--font); }
 ::selection { background: var(--bg2); color: var(--fg); }
 a { color: var(--fg); text-decoration-color: var(--gold); text-underline-offset: 3px; }
 a:hover, [aria-current] { color: var(--yellow); }
@@ -46,8 +46,8 @@ footer a { color: var(--dim); }
 .meta a { color: var(--dim); }
 .lede { color: var(--fg4); font-style: italic; }
 .pager { display: flex; justify-content: space-between; margin-top: 48px; }
-pre { margin: 0 0 16px; padding: 12px 16px; overflow-x: auto; background: var(--bg0); border: 1px solid var(--bg1); font: 14px/1.5 var(--font); }
-code { font: .9em var(--font); color: var(--aqua); }
+pre { margin: 0 0 16px; padding: 12px 16px; overflow-x: auto; background: var(--bg0); border: 1px solid var(--bg1); font: 15px/1.55 var(--font); }
+code { font: .94em var(--font); color: var(--aqua); }
 pre code { color: var(--fg); font-size: inherit; }
 blockquote { margin: 0 0 16px; padding-left: 2ch; border-left: 2px solid var(--bg2); color: var(--fg4); font-style: italic; }
 blockquote cite { display: block; font-style: normal; font-size: 14px; color: var(--dim); }
@@ -58,6 +58,6 @@ hr { border: 0; border-top: 1px solid var(--bg1); margin: 32px 0; }
 
 /* ---- phones ---- */
 @media (max-width: 600px) {
-  body { padding-top: 24px; font-size: 15px; }
+  body { padding-top: 24px; font-size: 16px; }
   .list li { grid-template-columns: 1fr; gap: 0; margin-bottom: 12px; }
 }
