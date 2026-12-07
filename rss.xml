@@ -6,12 +6,13 @@
 <description>Systems, security research and human optimization.</description>
 <language>en</language>
 <item>
-  <title>Learning Vulnerability Research in Public</title>
-  <link>https://miguelc.space/blog/learning-vulnerability-research-in-public/</link>
-  <guid>https://miguelc.space/blog/learning-vulnerability-research-in-public/</guid>
-  <description>A security engineer learning vulnerability research, and logging every step here.</description>
-  <pubDate>Sat, 14 Nov 2026 00:00:00 GMT</pubDate>
-  <category>vulnerability-research</category>
+  <title>My Setup and Workflow: Boring on purpose</title>
+  <link>https://miguelc.space/blog/my-setup-boring-on-purpose/</link>
+  <guid>https://miguelc.space/blog/my-setup-boring-on-purpose/</guid>
+  <description>How I rebuilt my ThinkPad around Arch and Sway, and why I threw out half of the first version.</description>
+  <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+  <category>linux</category>
+  <category>setup</category>
 </item>
 </channel>
 </rss>
