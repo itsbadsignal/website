@@ -1,6 +1,6 @@
 # miguelc.space
 
-Plain HTML on a black page: one stylesheet, one script (`prank.js`, the idle
+Plain HTML in one column, Gruvbox dark: one stylesheet, one script (`prank.js`, the idle
 prank), no framework, no trackers. The `.html` files in this repo are what the
 browser gets.
 
@@ -17,10 +17,8 @@ Commit the source and the generated files together. The server never builds.
 
 | To change | Edit |
 | --- | --- |
-| menu, now, library, site name | `content/site.mjs` |
-| about, projects, setup, wetware, 404 | `content/pages/<name>.html` |
-| the front-page frame | `content/home.html` |
-| the roadmap | `content/roadmap.mjs` |
+| menu, front-page quote, site name | `content/site.mjs` |
+| about, 404 | `content/pages/<name>.html` |
 | the look | `style.css` |
 
 Each page and post starts with a small header, then plain HTML:
@@ -32,7 +30,6 @@ description: One sentence, used in lists, previews and the feed.
 date: 2026-11-20
 tags: ctf, pwn
 cover: cover.png
-coverAlt: What the image shows.
 -->
 <p>The post.</p>
 ```
@@ -40,19 +37,9 @@ coverAlt: What the image shows.
 ## Writing a post
 
 1. Add `content/posts/<slug>.html`. The file name is the URL: `/blog/<slug>/`.
-2. Put its cover, if any, at `blog/<slug>/cover.png` (1200×627, also the
-   LinkedIn preview).
+2. Optionally put a link-preview image at `blog/<slug>/cover.png` (1200×627).
+   It is only used for LinkedIn/social previews, never shown on the page.
 3. Run `node build.mjs`. Blog, tags, front page, RSS and sitemap update.
-
-## The roadmap
-
-Progress lives in `content/roadmap.mjs`, then `node build.mjs`:
-
-- **earn a badge:** set its `state` to `'done'`; the one in progress is `'now'`
-- **tick a resource:** add `true` as its fourth item: `['Modern C', 'https://…', 'free', true]`
-- **tick a final-project step:** write it as `['the step', true]`
-
-The counts on `/roadmap/` update themselves.
 
 ## Running it locally
 
@@ -65,9 +52,12 @@ python3 -m http.server 8000
 Framework preset **None**, build command empty, output directory `/`.
 `_headers` sets security and cache headers; `_redirects` sends retired
 addresses (`/hacking/`, `/contact/`, `/writeups/`, `/dotfiles/`, the old post)
-to their replacements.
+to their replacements; removed pages (`/roadmap/`, `/now/`, `/setup/`, …)
+go to the front page, `/dotfiles/` to the GitHub repo.
 
 ## Style
 
-Black page, warm white text `#edeae6`, muted gold `#c8b99a` / `#8a7a5a`. One
-font, IBM Plex Mono, self-hosted under `fonts/` with its licence.
+Gruvbox dark, the same palette as the dotfiles: background `#282828`, text
+`#ebdbb2`, dim `#928374`, accent yellow `#fabd2f` / `#d79921`.
+One column, 72 characters wide. One font, IBM Plex Mono
+(400, italic, 700), self-hosted under `fonts/` with its licence.
