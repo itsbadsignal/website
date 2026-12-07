@@ -1,0 +1,124 @@
+<!--
+title: My Setup and Workflow: Boring on purpose
+description: How I rebuilt my ThinkPad around Arch and Sway, and why I threw out half of the first version.
+date: 2026-12-07
+tags: linux, setup
+-->
+<p>I rebuild my laptop too often. Hyprland, COSMIC, DWL, Sway again. Every time I start from zero, lose a weekend, and end up roughly where I was. This time the goal was different: a setup boring enough that I stop touching it, and simple enough that if I wipe it I'm back to work in about an hour.</p>
+
+<p>The machine is a ThinkPad X1 Extreme Gen 4. 64 GB of RAM, Intel iGPU plus an RTX 3050. Hostname <code>loki</code> (the chaos seemed fitting).</p>
+
+<h2>The base</h2>
+
+<ul>
+  <li><strong>Arch, stock kernel.</strong> I ran <code>linux-hardened</code> before. It mostly gave me NVIDIA module headaches. Stock kernel plus some sysctl hardening and AppArmor covers most of what matters on a single-user laptop.</li>
+  <li><strong>LUKS2 on the whole disk, btrfs inside.</strong> Subvolumes for <code>/</code>, <code>/home</code>, snapshots, logs and the pacman cache.</li>
+  <li><strong>snapper + snap-pac.</strong> Every pacman transaction gets a before/after snapshot of <code>/</code>. A bad update costs five minutes, not a reinstall. <code>/home</code> isn't snapshotted because everything that matters in it lives in git.</li>
+  <li><strong>zram</strong> instead of a swap partition.</li>
+</ul>
+
+<h2>Boot: one signed file, unlocked by the TPM</h2>
+
+<p>mkinitcpio builds a unified kernel image: kernel, initramfs and command line in a single EFI file. systemd-boot finds it on its own, so there are no boot entries to maintain.</p>
+
+<p>Secure Boot uses my own keys, enrolled with <code>sbctl</code>. No shim, no MOK. I kept Microsoft's keys alongside mine (<code>sbctl enroll-keys -m</code>) because the GPU and Thunderbolt firmware are signed by them, and without those keys the laptop can fail to boot at all.</p>
+
+<p>The disk unlocks with a short PIN through the TPM, bound to PCR 7 only, which is the Secure Boot state. That survives kernel updates, but stops working if someone turns Secure Boot off or swaps my keys. The long passphrase and a recovery key stay as fallbacks.</p>
+
+<p>Two things bit me here:</p>
+
+<ul>
+  <li>The stock mkinitcpio preset writes the image to <code>/efi</code>. My EFI partition is mounted at <code>/boot</code>, so the build failed with "must be writable". I replaced the preset instead of uncommenting lines.</li>
+  <li><code>genfstab</code> mounts the EFI partition world-readable, and <code>bootctl</code> warns that the random seed is exposed. Fix it with <code>fmask=0077,dmask=0077</code> in fstab.</li>
+</ul>
+
+<h2>NVIDIA, the hybrid way</h2>
+
+<p>The Intel GPU draws the desktop. The 3050 sleeps until something needs it: CUDA, the local LLM, <code>prime-run</code>. The driver is <code>nvidia-open</code>.</p>
+
+<p>The catch: on this laptop the HDMI port is wired to the NVIDIA card, and that's where my ultrawide is plugged in. So Sway has to open both GPUs. <code>card0</code> and <code>card1</code> can swap between boots, so I gave them stable names with udev and point wlroots at those:</p>
+
+<pre><code>KERNEL=="card*", KERNELS=="0000:00:02.0", SUBSYSTEM=="drm", SYMLINK+="dri/igpu"
+KERNEL=="card*", KERNELS=="0000:01:00.0", SUBSYSTEM=="drm", SYMLINK+="dri/dgpu"
+
+export WLR_DRM_DEVICES=/dev/dri/igpu:/dev/dri/dgpu
+exec sway --unsupported-gpu</code></pre>
+
+<p>iGPU first, so it renders. The dGPU only drives the HDMI output.</p>
+
+<h2>Desktop: Sway</h2>
+
+<p>I've tried everything at this point. Sway wins because it's boring. No display manager: it starts from TTY1 in <code>.bash_profile</code>. Waybar on top, fuzzel to launch things, mako for notifications, kanshi to switch layouts when I dock. kanshi matches monitors by description, not port name, because port names change between GPUs and docks.</p>
+
+<p>Gruvbox dark everywhere: Sway, terminal, tmux, Neovim, and this site. Same palette, so nothing looks out of place.</p>
+
+<h2>Terminal</h2>
+
+<ul>
+  <li><strong>Alacritty</strong> opens straight into a tmux session called <code>main</code>. It's just a window.</li>
+  <li><strong>Bash, not Zsh.</strong> Bash is on every server and container I touch, so my habits work everywhere. vi mode, fzf for history.</li>
+  <li><strong>tmux</strong> is the real window manager. Prefix <code>C-Space</code>, hjkl to move, and a sessionizer on <code>prefix f</code> that opens one session per project.</li>
+  <li><strong>LazyVim.</strong> Mason installs language servers through npm, pip and go, so those have to be on the host. I learned that from a wall of red errors.</li>
+</ul>
+
+<h2>Security</h2>
+
+<p>nftables drops all inbound traffic. Nothing listens, so there's no sshd and no fail2ban. On top of that: sysctl hardening, AppArmor, auditd, and Flatpak for GUI apps that have no business reading my home folder. The attack surface is small mostly because so little runs on the host.</p>
+
+<h2>How everything dots</h2>
+
+<p>Dotfiles are a bare git repo, and my home folder is the work tree:</p>
+
+<pre><code>git init --bare -b master ~/.dotfiles
+alias dots='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
+dots config status.showUntrackedFiles no</code></pre>
+
+<p>Files stay where they are. <code>dots add</code>, <code>dots commit</code>, <code>dots push</code>. That's the whole tool.</p>
+
+<p>Everything that isn't a dotfile lives in <code>~/.config/loki/</code>: package lists, copies of the <code>/etc</code> files I changed, and one <code>bootstrap.sh</code>. To keep the lists honest, I never run bare <code>pacman -S</code>:</p>
+
+<pre><code>pkg() { sudo pacman -S --needed "$@" &amp;&amp; printf '%s\n' "$@" &gt;&gt; "$LOKI/pacman.txt"; }</code></pre>
+
+<p>Secrets live in one <code>~/.secrets.env</code> that never touches git, backed up in my password manager.</p>
+
+<h2>Host, container or VM</h2>
+
+<p>One rule decides where a tool goes:</p>
+
+<ul>
+  <li><strong>Dev tools go on the host.</strong> Go, Rust, Python with uv, Node, Terraform, kubectl. Arch is my dev environment, so I don't need a box to enter first.</li>
+  <li><strong>Offsec CLI tools go in a throwaway Kali container</strong> that only sees the folder I start it from. All capabilities dropped (offsec gets raw sockets and ptrace back), deleted on exit.</li>
+  <li><strong>GUI tools like Burp and Ghidra go on the host</strong> as normal apps.</li>
+  <li><strong>Anything actually hostile goes in a VM.</strong> Malware samples, unknown firmware, Windows targets. A container still shares the host kernel.</li>
+</ul>
+
+<pre><code>cd ~/work/htb/cap
+box offsec nmap -sC -sV -oN nmap.txt 10.10.10.245
+BOX_NET=none box offsec          # offline, for poking at a downloaded file</code></pre>
+
+<p><code>box</code> is a ten-line Bash function around <code>podman run --rm</code>. No other tooling.</p>
+
+<h2>Rebuilding from zero</h2>
+
+<ol>
+  <li>Boot the Arch USB, run my install script (disk, encryption, bootloader).</li>
+  <li>Enrol Secure Boot keys, bind the TPM.</li>
+  <li>New SSH key, add it to GitHub.</li>
+  <li>Clone the bare dotfiles repo and check it out into <code>~</code>.</li>
+  <li>Paste <code>~/.secrets.env</code> back from the password manager.</li>
+  <li>Run <code>~/.config/loki/bootstrap.sh</code>: packages, <code>/etc</code> files, services, container images.</li>
+  <li>Clone notes and projects. Reboot into Sway.</li>
+</ol>
+
+<h2>What I'd tell myself a few rebuilds ago</h2>
+
+<ul>
+  <li>Pick the boring option and stop switching. The compositor was never the problem.</li>
+  <li>If I can't explain a layer in one sentence, I don't need it yet.</li>
+  <li>Try new things on a git branch, not with a reinstall.</li>
+</ul>
+
+<p>My dotfiles are on <a href="https://github.com/itsbadsignal/.dotfiles">GitHub</a> if you want to steal anything.</p>
+<h2>TODO</h2>
+
+<p></p>
